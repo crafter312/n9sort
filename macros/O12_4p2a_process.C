@@ -36,7 +36,8 @@ void O12_4p2a_process() {
 	const double Be6Rad = 0.292;
 
 	// Read in file
-	TFile *file = TFile::Open("/data4/N9/mnt/analysis/e25001/rootout/sort_all_noneighbors_hasCsITDCQDC_SiFBGates_CsIPSD_CsIrecal_p+3MeV.root");
+	//TFile *file = TFile::Open("/data4/N9/mnt/analysis/e25001/rootout/sort_run16-54_noneighbors_hasCsITDCQDC_SiFBGates_CsIPSD_CsIrecal_-100tgatepsd.root");
+	TFile *file = TFile::Open("/home/Li6Webb/Desktop/9N/n9sort/RootFiles/sort_all_someneighbors_allCleanup_highEveto_1MeVfbdiff_SidTthresh_2mult.root");
 	if (!file || file->IsZombie()) return;
 
 	// Get TTree from file
@@ -72,7 +73,7 @@ void O12_4p2a_process() {
 	float const Q6Be = mass_6Be - (mass_alpha + 2.*mass_p);
 	
 	//// ROOT output
-	TFile* ofile = new TFile("/data4/N9/mnt/analysis/e25001/rootout/O12_4p2a_processed_all_noneighbors_hasCsITDCQDC_SiFBGates_CsIPSD_CsIrecal_p+3MeV.root", "RECREATE");
+	TFile* ofile = new TFile("/data4/N9/mnt/analysis/e25001/rootout/O12_4p2a_processed_all_someneighbors_allCleanup_highEveto_1MeVfbdiff_SidTthresh_2mult.root", "RECREATE");
 	ofile->cd();
 
 	// Make trees

@@ -262,7 +262,7 @@ TList* createCleanWireframeLines(TH2* h2, TF2* func, TList*& lineList, Double_t 
 
 void Plot6Be6BeSimple() {
 	string ifdir  = "/data4/N9/mnt/analysis/e25001/rootout/";
-	string ifname = "O12_4p2a_processed_all_noneighbors_hasCsITDCQDC_SiFBGates_CsIPSD_CsIrecal_p+3MeV.root";
+	string ifname = "O12_4p2a_processed_all_someneighbors_allCleanup_highEveto_1MeVfbdiff_SidTthresh_2mult.root";
 
 	double xtitleoff = 1.;
 	double ytitleoff = .9;
