@@ -77,7 +77,7 @@ public:
 	TDirectoryFile* dirStripStats; // directory for per-telescope front/back strip statistics (used for identifying when to and when not to add neighboring strips)
 	TDirectory* csiMult1;
 	TDirectory* csiMult2;
-	TDirectory* csiMult3; 
+	TDirectory* csiMultN;
 
 	TDirectoryFile* dirInvMass;  // directory for all correlations and inv-mass
 	TDirectory* singleFrags; // directory for single multiplicity events (calibrations and whatnot)
@@ -265,6 +265,16 @@ public:
 	TH1I* csiMult2_2f3b_btdiff;
 	TH2I* csiMult2_3f2b_ftdiff_vs_Ediff;
 	TH2I* csiMult2_2f3b_btdiff_vs_Ediff;
+
+	// Mulitplicity N > 2 in a telescope
+	TH2I* csiMultN_N1fvNb;
+	TH2I* csiMultN_NfvN1b;
+	TH1I* csiMultN_N1fNbdiff;
+	TH1I* csiMultN_NfN1bdiff;
+	TH1I* csiMultN_N1fNb_ftdiff;
+	TH1I* csiMultN_NfN1b_btdiff;
+	TH2I* csiMultN_N1fNb_ftdiff_vs_Ediff;
+	TH2I* csiMultN_NfN1b_btdiff_vs_Ediff;
 
 	/******** CORRELATIONS AND INVARIANT MASS PLOTS ********/
 

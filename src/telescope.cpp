@@ -717,7 +717,7 @@ int telescope::multiHitECsI(stringstream& ss) {
 
 	// Step 1: Calculate poison value
 	double S = Front.Nstore + Back.Nstore;      // padded cost array size
-	double MaxEDiff = 2.;                       // maximum front-back Si strip energy difference
+	double MaxEDiff = 10.;                       // maximum front-back Si strip energy difference
 	double POISON = (S * S * MaxEDiff) + 1000.; // make sure poison value is sufficiently large
 
 	// Step 2: Prepare cost array
@@ -1276,6 +1276,111 @@ void telescope::NeighboursCsI() {
 						Histo.csiMult2_2f3bdiff->Fill(ediff);
 						Histo.csiMult2_2f3b_btdiff->Fill(tdiff);
 						Histo.csiMult2_2f3b_btdiff_vs_Ediff->Fill(ediff, tdiff);
+						if ((ediff >= deMax) || (tdiff >= dtMax)) continue;
+
+						// In case their are multiple pairs that meet the threshold,
+						// only add back the pair with the smallest energy and time
+						// difference (assuming this means it is most likely to be
+						// a real particle)
+						if ((ediff >= ediffMin) || (tdiff >= tdiffMin)) continue;
+						imax = i;
+						jmax = j;
+						kmax = k;
+						ediffMin = ediff;
+						tdiffMin = tdiff;
+					}
+				}
+			}
+
+			// Check if a candidate pair was found
+			if ((ediffMin == numeric_limits<double>::max()) || (tdiffMin == numeric_limits<double>::max())) return;
+
+			// Adds the smaller energy strip to the larger energy strip
+			Back.Neighbours(imax, jmax);
+		}
+	}
+	else {
+		
+		// Start with case of equal CsI and Si multiplicities, except that there is one extra front
+		if ((FrontN == (CsIN + 1)) && (BackN == CsIN)) {
+			if (Front.HasClusterOrLarger(3) && Back.HasClusterOrLarger(2)) return; // skip where the backs and fronts are all clustered together
+
+			size_t imax, jmax, kmax;
+			bool inWeirdPeak = false;
+			double ediffMin = numeric_limits<double>::max();
+			double tdiffMin = numeric_limits<double>::max();
+			for (size_t i = 0; i < FrontN; i++) {
+				for (size_t j = i + 1; j < FrontN; j++) {
+					for (size_t k = 0; k < BackN; k++) {
+						order& fronti = Front.Order[i];
+						order& frontj = Front.Order[j];
+						if (abs(frontj.strip - fronti.strip) != 1) continue;
+
+						order& backk  = Back.Order[k];
+						double ediff  = abs(backk.energy - fronti.energy - frontj.energy);
+						double tdiff  = abs(frontj.time - fronti.time);
+						Histo.csiMultN_N1fvNb->Fill(backk.energy, fronti.energy + frontj.energy);
+						Histo.csiMultN_N1fNbdiff->Fill(ediff);
+						Histo.csiMultN_N1fNb_ftdiff->Fill(tdiff);
+						Histo.csiMultN_N1fNb_ftdiff_vs_Ediff->Fill(ediff, tdiff);
+						if ((ediff >= deMax) || (tdiff >= dtMax)) continue;
+
+						// In case their are multiple pairs that meet the threshold,
+						// only add back the pair with the smallest energy and time
+						// difference (assuming this means it is most likely to be
+						// a real particle)
+						if ((ediff >= ediffMin) || (tdiff >= tdiffMin)) continue;
+						imax = i;
+						jmax = j;
+						kmax = k;
+						ediffMin = ediff;
+						tdiffMin = tdiff;
+
+						// Track if its inside the weird peak or not
+						inWeirdPeak = (ediff > 1.3) && (ediff < 2.1); // I checked this and it works for higher multiplicities too
+					}
+				}
+			}
+
+			// Check if a candidate pair was found
+			if ((ediffMin == numeric_limits<double>::max()) || (tdiffMin == numeric_limits<double>::max())) return;
+
+			// Adds the smaller energy strip to the larger energy strip.
+			// elist is energy ordered to begin with, so in the current
+			// loop, i should have a larger energy than j. Therefore, j
+			// is removed after the addback process and i remains safe,
+			// in theory.
+			Front.Neighbours(imax, jmax);
+
+			// Peak is slightly wider than it was for the CsI mult. 1 case
+			if (!inWeirdPeak) return;
+
+			// Replace erroneous front energy with back energy
+			Front.Order[imax].energy     = Back.Order[kmax].energy;
+			Front.Order[imax].energyR    = Back.Order[kmax].energyR;
+			Front.Order[imax].energyRlow = Back.Order[kmax].energyRlow;
+			Front.Order[imax].time       = Back.Order[kmax].time;
+		}
+		else if ((FrontN == CsIN) && (BackN == (CsIN + 1))) {
+			if (Front.HasClusterOrLarger(2) && Back.HasClusterOrLarger(3)) return; // skip where the backs and fronts are all clustered together
+
+			size_t imax, jmax, kmax;
+			double ediffMin = numeric_limits<double>::max();
+			double tdiffMin = numeric_limits<double>::max();
+			for (size_t i = 0; i < BackN; i++) {
+				for (size_t j = i + 1; j < BackN; j++) {
+					for (size_t k = 0; k < FrontN; k++) {
+						order& backi = Back.Order[i];
+						order& backj = Back.Order[j];
+						if (abs(backj.strip - backi.strip) != 1) continue;
+
+						order& frontk  = Front.Order[k];
+						double ediff  = abs(backi.energy + backj.energy - frontk.energy);
+						double tdiff  = abs(backj.time - backi.time);
+						Histo.csiMultN_NfvN1b->Fill(backi.energy + backj.energy, frontk.energy);
+						Histo.csiMultN_NfN1bdiff->Fill(ediff);
+						Histo.csiMultN_NfN1b_btdiff->Fill(tdiff);
+						Histo.csiMultN_NfN1b_btdiff_vs_Ediff->Fill(ediff, tdiff);
 						if ((ediff >= deMax) || (tdiff >= dtMax)) continue;
 
 						// In case their are multiple pairs that meet the threshold,

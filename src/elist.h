@@ -35,6 +35,7 @@ public:
 	int Nstore = 0; //number stored in list
 	order Order[nnn];
 	int mult;
+	double threshold0;
 
   histo& Histo;
 
@@ -47,6 +48,6 @@ public:
 	void reset();
 	void Neighbours(size_t i, size_t j);
 	void Threshold(double);
-	double threshold0;
+	bool HasClusterOrLarger(int);
 };
 #endif

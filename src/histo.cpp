@@ -58,7 +58,7 @@ histo::histo(shared_ptr<ROOT::TBufferMergerFile> f, SortConfig& config) : hinpbo
 	dirStripStats = new TDirectoryFile("StripStats","StripStats");
 	csiMult1 = dirStripStats->mkdir("csiMult1","csiMult1");
 	csiMult2 = dirStripStats->mkdir("csiMult2","csiMult2");
-	csiMult3 = dirStripStats->mkdir("csiMult3","csiMult3");
+	csiMultN = dirStripStats->mkdir("csiMultN","csiMultN");
 
   // Directory for all correlations and inv-mass
   dirInvMass = new TDirectoryFile("InvMass","InvMass");
@@ -408,6 +408,16 @@ histo::histo(shared_ptr<ROOT::TBufferMergerFile> f, SortConfig& config) : hinpbo
 	csiMult2_2f3b_btdiff = new TH1I("csiMult2_2f3b_btdiff","",8192,0,16384);
 	csiMult2_3f2b_ftdiff_vs_Ediff = new TH2I("csiMult2_3f2b_ftdiff_vs_Ediff","",1000,0,90,2048,0,4096);
 	csiMult2_2f3b_btdiff_vs_Ediff = new TH2I("csiMult2_2f3b_btdiff_vs_Ediff","",1000,0,90,2048,0,4096);
+
+	csiMultN->cd();
+	csiMultN_N1fvNb = new TH2I("csiMultN_N1fvNb","",500,0,90,500,0,90);
+	csiMultN_NfvN1b = new TH2I("csiMultN_NfvN1b","",500,0,90,500,0,90);
+	csiMultN_N1fNbdiff = new TH1I("csiMultN_N1fNbdiff","",1000,0,90);
+	csiMultN_NfN1bdiff = new TH1I("csiMultN_NfN1bdiff","",1000,0,90);
+	csiMultN_N1fNb_ftdiff = new TH1I("csiMultN_N1fNb_ftdiff","",8192,0,16384);
+	csiMultN_NfN1b_btdiff = new TH1I("csiMultN_NfN1b_btdiff","",8192,0,16384);
+	csiMultN_N1fNb_ftdiff_vs_Ediff = new TH2I("csiMultN_N1fNb_ftdiff_vs_Ediff","",1000,0,90,2048,0,4096);
+	csiMultN_NfN1b_btdiff_vs_Ediff = new TH2I("csiMultN_NfN1b_btdiff_vs_Ediff","",1000,0,90,2048,0,4096);
 
   // He4
   dir4He->cd();

@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <iostream>
+#include <vector>
 
 using namespace std;
 
@@ -261,4 +262,23 @@ void elist::Threshold(double threshold)
       i--;
     }
   }
+}
+
+//look for clusters of strips of at least a minimum size
+bool elist::HasClusterOrLarger(int size) {
+	if (Nstore < size) return false;
+
+	vector<int> f;
+	f.reserve(Nstore);
+	for (size_t i = 0; i < Nstore; i++) {
+		f.push_back(Order[i].strip);
+	}
+	sort(f.begin(), f.end());
+
+	size_t left = 0;
+	for (size_t right = 0; right < Nstore; right++) {
+		while ((f[right] - f[left]) > (size - 1)) left++;
+		if ((right - left + 1) >= size) return true;
+	}
+	return false;
 }
