@@ -773,7 +773,7 @@ int telescope::multiHitECsI(stringstream& ss) {
 
 	// Look at all the front/back solutions and see how many are on each CsI
 	for (size_t w = 0; w < Front.Nstore; w++) {
-		if (f2b[w] >= Back.Nstore || f2b[w] == -1) continue; // not a valid pair
+		if (f2b[w] >= Back.Nstore || f2b[w] < 0) continue; // not a valid pair
 		int ifront = Front.Order[w].strip;
 		int iback = Back.Order[f2b[w]].strip;
 		for (size_t icsi = 0; icsi < NCsI; icsi++) {

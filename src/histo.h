@@ -464,6 +464,8 @@ public:
 	// C10
 	TH1I* Erel_10C_2p2a;
 	TH1I* Ex_10C_2p2a;
+	TH1I* Ex_10C_2p2a_singleonly;
+	TH1I* Ex_10C_2p2a_multionly;
 	TH1I* ThetaCM_10C_2p2a;
 	TH1I* VCM_10C_2p2a;
 

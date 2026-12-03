@@ -85,8 +85,10 @@ public:
 		float timediff;
 		float energyR;
 		float denergyR;
+		float benergyR;
 		float energy;
 		float denergy;
+		float benergy;
 		float qdc;
 
 	};
@@ -124,6 +126,7 @@ public:
 	// to be completed in the future case where gammas are required.
 	void setGammas();
 
+	void FillGobbiExtra(size_t i, int nsif, int nsib, int ncsi);
 	void Fill(float _Erel, float _Ex, float _Vcm, float _thetaCM, int _runnum, int _beamZ);
 
 private:
@@ -154,6 +157,10 @@ private:
 	double Ex{NAN};
 	double Vcm{NAN};
 	double thetaCM{NAN};
+
+	int Nfront[4] = {0};
+	int Nback[4]  = {0};
+	int Ncsi[4]   = {0};
 
 	int Ngamma;
 	int Ngamma_Select;

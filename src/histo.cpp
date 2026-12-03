@@ -637,6 +637,8 @@ histo::histo(shared_ptr<ROOT::TBufferMergerFile> f, SortConfig& config) : hinpbo
 	dir10C->cd();
 	Erel_10C_2p2a = new TH1I("Erel_10C_2p2a","",800,0,17);
 	Ex_10C_2p2a = new TH1I("Ex_10C_2p2a","",800,-2,15);
+	Ex_10C_2p2a_singleonly = new TH1I("Ex_10C_2p2a_singleonly","",800,-2,15);
+	Ex_10C_2p2a_multionly = new TH1I("Ex_10C_2p2a_multionly","",800,-2,15);
 	ThetaCM_10C_2p2a = new TH1I("ThetaCM_10C_2p2a","",200,0,10);
 	VCM_10C_2p2a = new TH1I("VCM_10C_2p2a","",100,0,14);
 

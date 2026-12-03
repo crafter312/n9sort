@@ -42,7 +42,12 @@ wood::wood(correl2& correl, string name, TDirectory* dir, bool gamma0) : gamma(g
 	
 	dir->cd();
 	t = new TTree(name.c_str(), name.c_str());
-	if (gobbiFrags.size() > 0) t->Branch("gobbiFrags", &gobbiFrags);
+	if (gobbiFrags.size() > 0) {
+		t->Branch("gobbiFrags", &gobbiFrags);
+		t->Branch("Nfront", Nfront, "Nfront[4]/D");
+		t->Branch("Nback", Nback, "Nback[4]/D");
+		t->Branch("Ncsi", Ncsi, "Ncsi[4]/D");
+	}
 	if (texNeutFrags.size() > 0) t->Branch("texNeutFrags", &texNeutFrags);
 	if (s800Frags.size() > 0) t->Branch("s800Frags", &s800Frags);
 
@@ -134,8 +139,10 @@ void wood::loadFrag(size_t i, parType::detType det, solution* frag) {
 			gobbiOut->timediff = frag->timediff;
 			gobbiOut->energyR = frag->energyR;
 			gobbiOut->denergyR = frag->denergyR;
+			gobbiOut->benergyR = frag->benergyR;
 			gobbiOut->energy = frag->energy;
 			gobbiOut->denergy = frag->denergy;
+			gobbiOut->benergy = frag->benergy;
 			gobbiOut->qdc = frag->qdc;
 			return;
 		case parType::detType::TexNeut:
@@ -161,6 +168,14 @@ void wood::loadFrag(size_t i, parType::detType det, solution* frag) {
 // As such, I do not know what this function should look like, and it will have
 // to be completed in the future case where gammas are required.
 void wood::setGammas() {}
+
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
+
+void wood::FillGobbiExtra(size_t i, int nsif, int nsib, int ncsi) {
+	Nfront[i] = nsif;
+	Nback[i]  = nsib;
+	Ncsi[i]   = ncsi;
+}
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 

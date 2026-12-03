@@ -38,6 +38,11 @@ public:
 	size_t GetNmultiECsI() const { return NmultiECsI; }
 	size_t GetPidSkipped() const { return pidSkipped; }
 
+	int GetTelSiFMult(size_t i) const { return (i < 4) ? Telescope[i]->Front.Nstore : 0; }
+	int GetTelSiBMult(size_t i) const { return (i < 4) ? Telescope[i]->Back.Nstore : 0; }
+	int GetTelCsIMult(size_t i) const { return (i < 4) ? Telescope[i]->CsI.Nstore : 0; }
+	int GetTelSolMult(size_t i) const { return (i < 4) ? Telescope[i]->Nsolution : 0; }
+
 private:
 	double Targetdist;
 	double TargetThickness;

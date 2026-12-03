@@ -276,6 +276,13 @@ void Det::corr_p() {
 		Correl.zeroMask();
 		Correl.proton.mask[0] = 1;
 		Correl.makeArrayAndOutput(1, *p_out);
+		for (size_t i = 0; i < 4; i++) {
+			p_out->FillGobbiExtra(i,
+				gobbi.GetTelSiFMult(i),
+				gobbi.GetTelSiBMult(i),
+				gobbi.GetTelCsIMult(i)
+			);
+		}
 		p_out->Fill(NAN, NAN, NAN, NAN, runnum, 8);
 	}
 }
@@ -287,6 +294,13 @@ void Det::corr_a() {
 		Correl.zeroMask();
 		Correl.alpha.mask[0] = 1;
 		Correl.makeArrayAndOutput(1, *a_out);
+		for (size_t i = 0; i < 4; i++) {
+			a_out->FillGobbiExtra(i,
+				gobbi.GetTelSiFMult(i),
+				gobbi.GetTelSiBMult(i),
+				gobbi.GetTelCsIMult(i)
+			);
+		}
 		a_out->Fill(NAN, NAN, NAN, NAN, runnum, 8);
 	}
 }
@@ -335,6 +349,13 @@ void Det::corr_4He() {
     Histo.Erel_pt_costhetaH->Fill(Erel_4He, cos_thetaH);
 
 		Correl.makeOutput(1, *He4_pt);
+		for (size_t i = 0; i < 4; i++) {
+			He4_pt->FillGobbiExtra(i,
+				gobbi.GetTelSiFMult(i),
+				gobbi.GetTelSiBMult(i),
+				gobbi.GetTelCsIMult(i)
+			);
+		}
 		He4_pt->Fill(Erel_4He, Ex, Vcm, thetaCM, runnum, 8); // Beam Z usually comes from S800, but S800 is not used for this experiment and we have a fixed beam type
   }
 
@@ -360,6 +381,13 @@ void Det::corr_4He() {
     Histo.Erel_dd_costhetaH->Fill(Erel_4He, cos_thetaH);
 
 		Correl.makeOutput(1, *He4_dd);
+		for (size_t i = 0; i < 4; i++) {
+			He4_dd->FillGobbiExtra(i,
+				gobbi.GetTelSiFMult(i),
+				gobbi.GetTelSiBMult(i),
+				gobbi.GetTelCsIMult(i)
+			);
+		}
 		He4_dd->Fill(Erel_4He, Ex, Vcm, thetaCM, runnum, 8);
   }
 }
@@ -389,6 +417,13 @@ void Det::corr_5He() {
 		Histo.Erel_dt_costhetaH->Fill(Erel_5He, cos_thetaH);
 
 		Correl.makeOutput(1, *He5_dt);
+		for (size_t i = 0; i < 4; i++) {
+			He5_dt->FillGobbiExtra(i,
+				gobbi.GetTelSiFMult(i),
+				gobbi.GetTelSiBMult(i),
+				gobbi.GetTelCsIMult(i)
+			);
+		}
 		He5_dt->Fill(Erel_5He, Ex, Vcm, thetaCM, runnum, 8);
   }
 }
@@ -418,6 +453,13 @@ void Det::corr_6He() {
 		Histo.Erel_tt_costhetaH->Fill(Erel_6He, cos_thetaH);
 
 		Correl.makeOutput(1, *He6_tt);
+		for (size_t i = 0; i < 4; i++) {
+			He6_tt->FillGobbiExtra(i,
+				gobbi.GetTelSiFMult(i),
+				gobbi.GetTelSiBMult(i),
+				gobbi.GetTelCsIMult(i)
+			);
+		}
 		He6_tt->Fill(Erel_6He, Ex, Vcm, thetaCM, runnum, 8);
   }
 }
@@ -448,6 +490,13 @@ void Det::corr_5Li() {
 		Histo.Erel_pa_costhetaH->Fill(Erel_5Li, cos_thetaH);
 
 		Correl.makeOutput(1, *Li5_pa);
+		for (size_t i = 0; i < 4; i++) {
+			Li5_pa->FillGobbiExtra(i,
+				gobbi.GetTelSiFMult(i),
+				gobbi.GetTelSiBMult(i),
+				gobbi.GetTelCsIMult(i)
+			);
+		}
 		Li5_pa->Fill(Erel_5Li, Ex, Vcm, thetaCM, runnum, 8);
   }
 
@@ -474,6 +523,13 @@ void Det::corr_5Li() {
 		Histo.Erel_d3He_costhetaH->Fill(Erel_5Li, cos_thetaH);
 
 		Correl.makeOutput(1, *Li5_dHe3);
+		for (size_t i = 0; i < 4; i++) {
+			Li5_dHe3->FillGobbiExtra(i,
+				gobbi.GetTelSiFMult(i),
+				gobbi.GetTelSiBMult(i),
+				gobbi.GetTelCsIMult(i)
+			);
+		}
 		Li5_dHe3->Fill(Erel_5Li, Ex, Vcm, thetaCM, runnum, 8);
   }
 }
@@ -507,6 +563,13 @@ void Det::corr_6Li() {
     Histo.Erel_da_cosThetaH->Fill(Erel_6Li, cos_thetaH);
 
 		Correl.makeOutput(1, *Li6_da);
+		for (size_t i = 0; i < 4; i++) {
+			Li6_da->FillGobbiExtra(i,
+				gobbi.GetTelSiFMult(i),
+				gobbi.GetTelSiBMult(i),
+				gobbi.GetTelCsIMult(i)
+			);
+		}
 		Li6_da->Fill(Erel_6Li, Ex, Vcm, thetaCM, runnum, 8);
 
 		// ToF calculations, added by Henry Webb (h.s.webb@wustl.edu)
@@ -593,6 +656,13 @@ void Det::corr_6Li() {
     Histo.Ex_7Li_ta_bad->Fill(Ex_7Li);
 
 		Correl.makeOutput(1, *Li7_ta_bad);
+		for (size_t i = 0; i < 4; i++) {
+			Li7_ta_bad->FillGobbiExtra(i,
+				gobbi.GetTelSiFMult(i),
+				gobbi.GetTelSiBMult(i),
+				gobbi.GetTelCsIMult(i)
+			);
+		}
 		Li7_ta_bad->Fill(Erel_7Li, Ex_7Li, Vcm_7Li, thetaCM_7Li, cos_thetaH_7Li, runnum, 8);
 */
   }
@@ -618,6 +688,13 @@ void Det::corr_7Li() {
 		float cos_thetaH = Correl.cos_thetaH;
 
 		Correl.makeOutput(1, *Li7_pHe6);
+		for (size_t i = 0; i < 4; i++) {
+			Li7_pHe6->FillGobbiExtra(i,
+				gobbi.GetTelSiFMult(i),
+				gobbi.GetTelSiBMult(i),
+				gobbi.GetTelCsIMult(i)
+			);
+		}
 		Li7_pHe6->Fill(Erel_7Li, Ex, Vcm, thetaCM, runnum, 8);
 
     float getqvalue = Correl.Qvalue();
@@ -658,6 +735,13 @@ void Det::corr_7Li() {
 		float cos_thetaH = Correl.cos_thetaH;
 
 		Correl.makeOutput(1, *Li7_ta);
+		for (size_t i = 0; i < 4; i++) {
+			Li7_ta->FillGobbiExtra(i,
+				gobbi.GetTelSiFMult(i),
+				gobbi.GetTelSiBMult(i),
+				gobbi.GetTelCsIMult(i)
+			);
+		}
 		Li7_ta->Fill(Erel_7Li, Ex, Vcm, thetaCM, runnum, 8);
 
     Histo.Erel_7Li_ta->Fill(Erel_7Li);
@@ -698,6 +782,13 @@ void Det::corr_6Be() {
 		float cos_thetaH = Correl.cos_thetaH;
 
 		Correl.makeOutput(1, *Be6_ppa);
+		for (size_t i = 0; i < 4; i++) {
+			Be6_ppa->FillGobbiExtra(i,
+				gobbi.GetTelSiFMult(i),
+				gobbi.GetTelSiBMult(i),
+				gobbi.GetTelCsIMult(i)
+			);
+		}
 		Be6_ppa->Fill(Erel_6Be, Ex, Vcm, thetaCM, runnum, 8);
 
     Histo.Erel_6Be_2pa->Fill(Erel_6Be);
@@ -724,6 +815,13 @@ void Det::corr_7Be() {
 		float cos_thetaH = Correl.cos_thetaH;
 
 		Correl.makeOutput(1, *Be7_He3a);
+		for (size_t i = 0; i < 4; i++) {
+			Be7_He3a->FillGobbiExtra(i,
+				gobbi.GetTelSiFMult(i),
+				gobbi.GetTelSiBMult(i),
+				gobbi.GetTelCsIMult(i)
+			);
+		}
 		Be7_He3a->Fill(Erel_7Be, Ex, Vcm, thetaCM, runnum, 8);
 
     Histo.Erel_7Be_a3He->Fill(Erel_7Be);
@@ -746,6 +844,13 @@ void Det::corr_7Be() {
 		float cos_thetaH = Correl.cos_thetaH;
 
 		Correl.makeOutput(1, *Be7_pLi6);
+		for (size_t i = 0; i < 4; i++) {
+			Be7_pLi6->FillGobbiExtra(i,
+				gobbi.GetTelSiFMult(i),
+				gobbi.GetTelSiBMult(i),
+				gobbi.GetTelCsIMult(i)
+			);
+		}
 		Be7_pLi6->Fill(Erel_7Be, Ex, Vcm, thetaCM, runnum, 8);
 
     Histo.Erel_7Be_p6Li->Fill(Erel_7Be);
@@ -775,6 +880,13 @@ void Det::corr_8Be() {
     float cos_thetaH = Correl.cos_thetaH;
 
 		Correl.makeOutput(1, *Be8_aa);
+		for (size_t i = 0; i < 4; i++) {
+			Be8_aa->FillGobbiExtra(i,
+				gobbi.GetTelSiFMult(i),
+				gobbi.GetTelSiBMult(i),
+				gobbi.GetTelCsIMult(i)
+			);
+		}
 		Be8_aa->Fill(Erel_8Be, Ex, Vcm, thetaCM, runnum, 8);
 
     Histo.Erel_8Be_aa->Fill(Erel_8Be);
@@ -805,6 +917,13 @@ void Det::corr_8Be() {
     float cos_thetaH = Correl.cos_thetaH;
 
 		Correl.makeOutput(1, *Be8_pLi7);
+		for (size_t i = 0; i < 4; i++) {
+			Be8_pLi7->FillGobbiExtra(i,
+				gobbi.GetTelSiFMult(i),
+				gobbi.GetTelSiBMult(i),
+				gobbi.GetTelCsIMult(i)
+			);
+		}
 		Be8_pLi7->Fill(Erel_8Be, Ex, Vcm, thetaCM, runnum, 8);
 
     Histo.Erel_8Be_p7Li->Fill(Erel_8Be);
@@ -834,6 +953,13 @@ void Det::corr_8Be() {
 		float cos_thetaH = Correl.cos_thetaH;
 
 		Correl.makeOutput(1, *Be8_pta);
+		for (size_t i = 0; i < 4; i++) {
+			Be8_pta->FillGobbiExtra(i,
+				gobbi.GetTelSiFMult(i),
+				gobbi.GetTelSiBMult(i),
+				gobbi.GetTelCsIMult(i)
+			);
+		}
 		Be8_pta->Fill(Erel_8Be, Ex, Vcm, thetaCM, runnum, 8);
 
     Histo.Erel_8Be_pta->Fill(Erel_8Be);
@@ -862,6 +988,13 @@ void Det::corr_8Be() {
     float cos_thetaH = Correl.cos_thetaH;
 
 		Correl.makeOutput(1, *Li7_ta_fake);
+		for (size_t i = 0; i < 4; i++) {
+			Li7_ta_fake->FillGobbiExtra(i,
+				gobbi.GetTelSiFMult(i),
+				gobbi.GetTelSiBMult(i),
+				gobbi.GetTelCsIMult(i)
+			);
+		}
 		Li7_ta_fake->Fill(Erel_7Li, Ex, Vcm, thetaCM, runnum, 8);
 
     Histo.Erel_7Li_ta_fake->Fill(Erel_7Li);
@@ -888,6 +1021,13 @@ void Det::corr_9B() {
     float cos_thetaH = Correl.cos_thetaH;
 
 		Correl.makeOutput(1, *B9_paa);
+		for (size_t i = 0; i < 4; i++) {
+			B9_paa->FillGobbiExtra(i,
+				gobbi.GetTelSiFMult(i),
+				gobbi.GetTelSiBMult(i),
+				gobbi.GetTelCsIMult(i)
+			);
+		}
 		B9_paa->Fill(Erel_9B, Ex, Vcm, thetaCM, runnum, 8);
 
     Histo.Erel_9B_paa->Fill(Erel_9B);
@@ -918,6 +1058,13 @@ void Det::corr_8C() {
     float cos_thetaH = Correl.cos_thetaH;
 
 		Correl.makeOutput(1, *C8_4pa);
+		for (size_t i = 0; i < 4; i++) {
+			C8_4pa->FillGobbiExtra(i,
+				gobbi.GetTelSiFMult(i),
+				gobbi.GetTelSiBMult(i),
+				gobbi.GetTelCsIMult(i)
+			);
+		}
 		C8_4pa->Fill(Erel_8C, Ex, Vcm, thetaCM, runnum, 8);
 
     Histo.Erel_8C_4pa->Fill(Erel_8C);
@@ -947,10 +1094,28 @@ void Det::corr_10C() {
 		float cos_thetaH = Correl.cos_thetaH;
 		
 		Correl.makeOutput(1, *C10_2p2a);
+		for (size_t i = 0; i < 4; i++) {
+			C10_2p2a->FillGobbiExtra(i,
+				gobbi.GetTelSiFMult(i),
+				gobbi.GetTelSiBMult(i),
+				gobbi.GetTelCsIMult(i)
+			);
+		}
 		C10_2p2a->Fill(Erel_10C, Ex, Vcm, thetaCM, runnum, 8);
 		
 		Histo.Erel_10C_2p2a->Fill(Erel_10C);
 		Histo.Ex_10C_2p2a->Fill(Ex);
+
+		// Make separate excitation energy histogram for when 4 particles are 1 in each telescope
+		bool allSingleMult = true;
+		for (size_t i = 0; i < 4; i++) {
+			allSingleMult = allSingleMult && (gobbi.GetTelSolMult(i) == 1);
+		}
+		if (allSingleMult)
+			Histo.Ex_10C_2p2a_singleonly->Fill(Ex);
+		else
+			Histo.Ex_10C_2p2a_multionly->Fill(Ex);
+
 		Histo.ThetaCM_10C_2p2a->Fill(thetaCM);
 		Histo.VCM_10C_2p2a->Fill(Vcm);
 	}
@@ -975,6 +1140,13 @@ void Det::corr_12C() {
 		float cos_thetaH = Correl.cos_thetaH;
 		
 		Correl.makeOutput(1, *C12_3a);
+		for (size_t i = 0; i < 4; i++) {
+			C12_3a->FillGobbiExtra(i,
+				gobbi.GetTelSiFMult(i),
+				gobbi.GetTelSiBMult(i),
+				gobbi.GetTelCsIMult(i)
+			);
+		}
 		C12_3a->Fill(Erel_12C, Ex, Vcm, thetaCM, runnum, 8);
 		
 		Histo.Erel_12C_3a->Fill(Erel_12C);
@@ -1005,6 +1177,13 @@ void Det::corr_9N() {
 
 		// No mass excess for 9N, so no Q value and no excitation energy
 		Correl.makeOutput(1, *N9_5pa);
+		for (size_t i = 0; i < 4; i++) {
+			N9_5pa->FillGobbiExtra(i,
+				gobbi.GetTelSiFMult(i),
+				gobbi.GetTelSiBMult(i),
+				gobbi.GetTelCsIMult(i)
+			);
+		}
 		N9_5pa->Fill(Erel_9N, -1, Vcm, thetaCM, runnum, 8);
 
     Histo.Erel_9N_5pa->Fill(Erel_9N);
@@ -1035,6 +1214,13 @@ void Det::corr_12O() {
 		float cos_thetaH = Correl.cos_thetaH;
 		
 		Correl.makeOutput(1, *O12_4p2a);
+		for (size_t i = 0; i < 4; i++) {
+			O12_4p2a->FillGobbiExtra(i,
+				gobbi.GetTelSiFMult(i),
+				gobbi.GetTelSiBMult(i),
+				gobbi.GetTelCsIMult(i)
+			);
+		}
 		O12_4p2a->Fill(Erel_12O, Ex, Vcm, thetaCM, runnum, 8);
 		
 		Histo.Erel_12O_4p2a->Fill(Erel_12O);
