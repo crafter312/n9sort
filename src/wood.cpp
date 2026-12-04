@@ -44,9 +44,9 @@ wood::wood(correl2& correl, string name, TDirectory* dir, bool gamma0) : gamma(g
 	t = new TTree(name.c_str(), name.c_str());
 	if (gobbiFrags.size() > 0) {
 		t->Branch("gobbiFrags", &gobbiFrags);
-		t->Branch("Nfront", Nfront, "Nfront[4]/D");
-		t->Branch("Nback", Nback, "Nback[4]/D");
-		t->Branch("Ncsi", Ncsi, "Ncsi[4]/D");
+		t->Branch("Nfront", Nfront, "Nfront[4]/I");
+		t->Branch("Nback", Nback, "Nback[4]/I");
+		t->Branch("Ncsi", Ncsi, "Ncsi[4]/I");
 	}
 	if (texNeutFrags.size() > 0) t->Branch("texNeutFrags", &texNeutFrags);
 	if (s800Frags.size() > 0) t->Branch("s800Frags", &s800Frags);

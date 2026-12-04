@@ -163,6 +163,8 @@ Det::Det(Input& in, histo& hist, SortConfig& config, size_t run, atomic<size_t>&
 	Correl.proton.mask[4]=1;
 	Correl.alpha.mask[0]=1;
 	N9_5pa = make_unique<wood>(Correl, "t_N9_5pa", Histo.dir9N, false);
+
+	N11_3p2a = make_unique<wood>(Correl, "t_N11_3p2a", Histo.dir11N, false);
 	Correl.zeroMask();
 	Correl.proton.mask[0] = 1;
 	Correl.proton.mask[1] = 1;
@@ -213,6 +215,7 @@ void Det::analyze() {
 	corr_10C();
 	corr_12C();
 	corr_9N();
+	corr_11N();
 	corr_12O();
 
 	if (goodMult == 2) {
@@ -1189,6 +1192,43 @@ void Det::corr_9N() {
     Histo.Erel_9N_5pa->Fill(Erel_9N);
     Histo.ThetaCM_9N_5pa->Fill(thetaCM);
     Histo.VCM_9N_5pa->Fill(Vcm);
+	}
+}
+
+
+
+void Det::corr_11N() {
+	// p+p+p+a+a
+	if (Correl.proton.mult == 3 && Correl.alpha.mult == 2) {
+		float const Q11N = mass_11N - (3*mass_p) - (2*mass_alpha);
+		Correl.zeroMask();
+		Correl.proton.mask[0] = 1;
+		Correl.proton.mask[1] = 1;
+		Correl.proton.mask[2] = 1;
+		Correl.alpha.mask[0]  = 1;
+		Correl.alpha.mask[1]  = 1;
+		Correl.makeArray(1);
+
+		float Erel_11N = Correl.findErel();
+		float Ex = Erel_11N - Q11N;
+		float Vcm = Correl.velocityCM;
+		float thetaCM = Correl.thetaCM*rad_to_deg;
+		float cos_thetaH = Correl.cos_thetaH;
+
+		Correl.makeOutput(1, *N11_3p2a);
+		for (size_t i = 0; i < 4; i++) {
+			N11_3p2a->FillGobbiExtra(i,
+				gobbi.GetTelSiFMult(i),
+				gobbi.GetTelSiBMult(i),
+				gobbi.GetTelCsIMult(i)
+			);
+		}
+		N11_3p2a->Fill(Erel_11N, Ex, Vcm, thetaCM, runnum, 8);
+		
+		Histo.Erel_11N_3p2a->Fill(Erel_11N);
+		Histo.Ex_11N_3p2a->Fill(Ex);
+		Histo.ThetaCM_11N_3p2a->Fill(thetaCM);
+		Histo.VCM_11N_3p2a->Fill(Vcm);
 	}
 }
 

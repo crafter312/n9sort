@@ -72,6 +72,7 @@ public:
 	void corr_10C();
 	void corr_12C();
 	void corr_9N();
+	void corr_11N();
 	void corr_12O();
 
 	// Each decay channel should have its own wood object instance in
@@ -99,6 +100,7 @@ public:
 	std::unique_ptr<wood> C10_2p2a;
 	std::unique_ptr<wood> C12_3a;
 	std::unique_ptr<wood> N9_5pa;
+	std::unique_ptr<wood> N11_3p2a;
 	std::unique_ptr<wood> O12_4p2a;
 
 	histo& Histo;

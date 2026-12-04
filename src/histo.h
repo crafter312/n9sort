@@ -95,6 +95,7 @@ public:
 	TDirectory* dir10C;
 	TDirectory* dir12C;
 	TDirectory* dir9N;
+	TDirectory* dir11N;
 	TDirectory* dir12O;
 
 	// Summary plots
@@ -479,6 +480,12 @@ public:
 	TH1I* Erel_9N_5pa;
 	TH1I* ThetaCM_9N_5pa;
 	TH1I* VCM_9N_5pa;
+
+	// N11
+	TH1I* Erel_11N_3p2a;
+	TH1I* Ex_11N_3p2a;
+	TH1I* ThetaCM_11N_3p2a;
+	TH1I* VCM_11N_3p2a;
 
 	// O12
 	TH1I* Erel_12O_4p2a;
