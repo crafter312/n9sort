@@ -26,8 +26,9 @@ public:
 	void initWood(wood* w);
 	void makeArrayAndOutput(bool flagMask, wood& w);
 	void makeArray(bool flagMask);
-	void makeOutput(bool flagMask, wood& w);
+	void makeOutput(bool flagMask, wood& w, bool supressWarn=false);
 	void load(solution* fragment);
+	void decrementParticle(size_t Z, size_t A);
 	void getJacobi();
 	float findErel();
 	float missingmass();

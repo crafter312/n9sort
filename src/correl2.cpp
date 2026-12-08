@@ -90,7 +90,7 @@ void correl2::makeArray(bool flagMask) {
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
-void correl2::makeOutput(bool flagMask, wood& w) {
+void correl2::makeOutput(bool flagMask, wood& w, bool supressWarn) {
 	int prevN = N;
 	N = 0;
 	for (size_t i = 0; i < Nparticles; i++) {
@@ -101,7 +101,7 @@ void correl2::makeOutput(bool flagMask, wood& w) {
 			}
 		}
 	}
-	if (N != prevN)
+	if ((N != prevN) && !supressWarn)
 		cout << "WARNING: N = " << N << " while making output different from N = " << prevN << " from most recent fragment array creation" << endl;
 }
 
@@ -111,13 +111,29 @@ void correl2::load(solution* fragment) {
 	for (int i = 0; i < Nparticles; i++) {
 		if (fragment->iZ == particle[i]->Z && fragment->iA == particle[i]->A)
 		{
-			if (particle[i]->mult < 6)
+			if (particle[i]->mult < MAX_SOLS)
 			{
 				particle[i]->Sol[particle[i]->mult] = fragment;
 				particle[i]->mult++;
 			}
 			break;
 		}
+	}
+}
+
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
+
+/**
+ * Removes the most recently added fragment of the given particle type by decrementing
+ * that particle's multiplicity.
+ * @param Z The atomic number Z of the particle the multiplicity of which is to be decremented
+ * @param A The atomic mass A of the particle the multiplicity of which is to be decremented
+ */
+void correl2::decrementParticle(size_t Z, size_t A) {
+	for (size_t i = 0; i < Nparticles; i++) {
+		if ((Z != particle[i]->Z) || (A != particle[i]->A)) continue;
+		particle[i]->mult--;
+		break;
 	}
 }
 
