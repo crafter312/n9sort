@@ -163,7 +163,12 @@ Det::Det(Input& in, histo& hist, SortConfig& config, size_t run, atomic<size_t>&
 	Correl.proton.mask[4]=1;
 	Correl.alpha.mask[0]=1;
 	N9_5pa = make_unique<wood>(Correl, "t_N9_5pa", Histo.dir9N, false);
-
+	Correl.zeroMask();
+	Correl.proton.mask[0] = 1;
+	Correl.proton.mask[1] = 1;
+	Correl.proton.mask[2] = 1;
+	Correl.alpha.mask[0]  = 1;
+	Correl.alpha.mask[1]  = 1;
 	N11_3p2a = make_unique<wood>(Correl, "t_N11_3p2a", Histo.dir11N, false);
 	Correl.zeroMask();
 	Correl.proton.mask[0] = 1;

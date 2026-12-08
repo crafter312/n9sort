@@ -213,7 +213,7 @@ void C10_2p2a_process() {
 		if (has8Be) {
 
 			// 9B subevents
-			for (size_t i = 0; i < 4; i++) {
+			for (size_t i = 0; i < 2; i++) {
 				correl.zeroMask();
 				correl.proton.mask[i] = 1;
 				correl.alpha.mask[0]  = 1;
