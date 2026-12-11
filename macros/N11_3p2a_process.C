@@ -1,4 +1,6 @@
 #include <deque>
+#include <iomanip>
+#include <iostream>
 #include <stdexcept>
 #include <vector>
 
@@ -39,6 +41,8 @@ void N11_3p2a_process() {
 		file->Close();
 		return;
 	}
+	const size_t numentries = tree->GetEntries();
+	const size_t updateRate = 200;
 
 	// Classes for re-processing input data
 	solution frag_sols[5]; // 3 p 2 a
@@ -58,15 +62,12 @@ void N11_3p2a_process() {
 	double num8Be9BGated10C{0.};
 	bool has8Be{false};
 
-	size_t primaryLoopCounter{0};
-	size_t secondaryLoopCounter{0};
-
 	// Coulomb correction constants (recommended by Bob as initial values)
 	const double c1 = 0.;
-	const double c2 = .5;
+	const double c2 = 2.;
 	
 	//// ROOT output
-	TFile* ofile = new TFile("/data4/N9/mnt/analysis/e25001/rootout/N11_3p2a_processed_all_someneighbors_allCleanup_highEveto_10MeVfbdiff_Nmult.root", "RECREATE");
+	TFile* ofile = new TFile("/data4/N9/mnt/analysis/e25001/rootout/N11_3p2a_processed_run16-54_someneighbors_allCleanup_highEveto_10MeVfbdiff_Nmult.root", "RECREATE");
 	ofile->cd();
 
 	// Make outputs
@@ -123,7 +124,9 @@ void N11_3p2a_process() {
 	tmix->Branch("Erel_12O_bkgd", &Erel_12O_bkgd);
 	
 	// Primary TTreeReader loop
+	size_t localCounter{0};
 	while (reader.Next()) {
+		localCounter++;
 		for (size_t i = 0; i < 4; i++) {
 			multsP[i] = 0;
 			multsA[i] = 0;
@@ -296,10 +299,12 @@ void N11_3p2a_process() {
 
 		// Secondary TTreeReader loop to make mixed events
 		correl.proton.mask[3] = 1;
+		reader2.SetEntry(reader.GetCurrentEntry() - 200);
 		while (reader2.Next()) {
 
-			// Skip if same event as current primary loop event
-			if (secondaryLoopCounter == primaryLoopCounter) continue;
+			// Skip if outside event mixing window
+			if ((reader2.GetCurrentEntry() - reader.GetCurrentEntry()) > 200) break;
+			else if ((reader2.GetCurrentEntry() - reader.GetCurrentEntry()) == 0) continue;
 
 			frags2 = *fragsRV2;
 			if (frags2.size() != 5)
@@ -359,15 +364,19 @@ void N11_3p2a_process() {
 				// At end of loop, remove extra proton fragment in preparation for next loop
 				correl.decrementParticle(1, 1);
 			}
-
-			// Increment secondary loop counter
-			secondaryLoopCounter++;
 		}
 
-		// Increment primary loop counter
-		primaryLoopCounter++;
+		// Handle progress bar
+		if (localCounter >= updateRate) {
+			long double percentage = (long double)reader.GetCurrentEntry() / numentries * 100.0;
+			cout << "\r[ " << setw(7) << fixed << setprecision(4) 
+				   << percentage << "% ] Processing entries..." << setw(10) << " " << flush;
+
+			localCounter = 0;
+		}
 	}
-	
+
+	cout << endl;
 	cout << "=======================================================" << endl;
 	for (size_t i = 0; i < 4; i++) {
 		cout << "Telescope " << i << " statistics:" << endl;

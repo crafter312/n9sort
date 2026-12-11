@@ -1,14 +1,126 @@
+#include <cmath>
 #include <iostream>
 #include <string>
+#include <vector>
 
+#include <Fit/Fitter.h>
 #include <TCanvas.h>
 #include <TFile.h>
 #include <TH1.h>
 #include <TList.h>
+#include <TMath.h>
 #include <TPad.h>
 #include <TStyle.h>
+#include <TTree.h>
+#include <TTreeReader.h>
 
 using namespace std;
+
+// Custom fit struct to use with ROOT::Fit::Fitter
+// This way, the background histogram can be filled
+// once at the beginning of each iteration and then
+// simply sampled for every point in that iteration.
+struct MassFitFCN {
+	const TH1* hData;       // histogram to be fit
+	TTree* tmix;            // tree holding mixed events for background
+	TH1D* hBkg;             // histogram to hold event mixing background
+	vector<double> lastPar; // vector of last iteration's parameters
+	double avgmin, avgmax;  // min and max of window to be used to calculate average amplitude of background
+
+	const int npar = 6;     // adjust to match total expected parameter count
+
+	MassFitFCN(TH1* data, TTree* tree, double min, double max)
+		: hData(data), tmix(tree), avgmin(min), avgmax(max) {
+		hBkg = new TH1D(
+	  	"hBkg_iter", "Mixed + Coulomb Bkg",
+	  	data->GetNbinsX(),
+	  	data->GetXaxis()->GetXmin(),
+	  	data->GetXaxis()->GetXmax()
+	  );
+		hBkg->SetDirectory(nullptr);
+		hBkg->Sumw2(); // So that errors are correctly manipulated when operating on the histogram
+	}
+
+	/**
+	 * Fill background histogram from input tree of mixed events, and also scale the background
+	 * @param par Array of fit parameters (see `MassFitFCN::operator()` for explanation of array contents)
+	 */
+	void BuildMixedBackground(const double* par) {
+		hBkg->Reset();
+		TTreeReader reader(tmix);
+		TTreeReaderValue<double> Erel_12O_bkgdRV(reader, "Erel_12O_bkgd");
+		TTreeReaderValue<double> Erel_11NRV(reader, "Erel_11N");
+		while (reader.Next()) {
+			double Erel_12O = *Erel_12O_bkgdRV;
+			double E_R = Erel_12O - *Erel_11NRV;
+			if (E_R <= 0.0) continue;
+
+			double num = 1.0 - std::exp(-E_R / par[2]);
+			double exponent = (par[1] - E_R) / par[2];
+			double weight = (exponent > 700.0) ? 0.0 : num / (1.0 + std::exp(exponent));
+			hBkg->Fill(Erel_12O, weight);
+		}
+
+		NormalizeBackground(par);
+	}
+
+	/**
+	 * Normalize the event mixing background by scaling it's maximum to ~1, done by integrating the
+	 * background over some window and then dividing by the window width to avoid numerical
+	 * instabilities from directly averaging to the maximum bin (since that bin can change discretely)
+	 */
+	void NormalizeBackground(const double* par) {
+		int b1 = hBkg->FindBin(avgmin);
+		int b2 = hBkg->FindBin(avgmax);
+		double refHeight = hBkg->Integral(b1, b2) / (b2 - b1 + 1);
+		if (refHeight > 0. && isfinite(refHeight)) {
+			hBkg->Scale(1. / refHeight);
+		}
+		else {
+			cout << "WARNING: invalid background amplitude " << refHeight << " inside region [" << b1 << ", " << b2 << "] for params" << endl;
+			cout << "par[0]: " << par[0] << ", par[1]: " << par[1] << ", par[2]: " << par[2] << ", par[3]: " << par[3] << ", par[4]: " << par[4] << ", par[5]: " << par[5] << endl;
+		}
+	}
+
+	double EvalPeaks(double x, const double* par) const {
+		return par[3] * TMath::Gaus(x, par[4], par[5]);
+	}
+
+	/**
+	 * Called by ROOT::Fit::Fitter to retrieve chi squared as a function of fit parameters
+	 * @param par[0] Background amplitude
+	 * @param par[1] Background c1 parameter (see doi 10.1103/PhysRevC.108.044318)
+	 * @param par[2] Background c2 parameter (see doi 10.1103/PhysRevC.108.044318)
+	 * @param par[3] Gaussian amplitude
+	 * @param par[4] Gaussian mean
+	 * @param par[5] Gaussian sigma
+	 */
+	double operator()(const double* par) {
+
+		// Rebuild histogram once for this parameter vector
+		if (vector<double>(par, par + npar) != lastPar) {
+			if ((lastPar.size() != npar) || (lastPar[1] != par[1]) || (lastPar[2] != par[2]))
+				BuildMixedBackground(par);    // fill and scale the background histogram
+			lastPar.assign(par, par + npar);
+		}
+
+		// Loop through X bins and calculate chi squared
+		double chi2 = 0.0;
+		for (size_t i = 1; i <= hData->GetNbinsX(); i++) {
+			double x   = hData->GetBinCenter(i);
+			double obs = hData->GetBinContent(i);
+			double err = hData->GetBinError(i);
+			if (err <= 0.0) continue;
+
+			double bkg    = par[0] * hBkg->GetBinContent(i); // data and background histograms are binned the same (see constructor)
+			double bkgerr = abs(par[0]) * hBkg->GetBinError(i);
+			double fit    = bkg + EvalPeaks(x, par);
+			double diff   = obs - fit;
+			chi2 += (diff * diff) / ((err* err) + (bkgerr*bkgerr));
+		}
+		return chi2;
+	}
+};
 
 void Plot10CSimple() {
 	string ifdir  = "/data4/N9/mnt/analysis/e25001/rootout/";
@@ -403,12 +515,111 @@ void Plot10CSimple() {
 	if (!mycan5) mycan5 = new TCanvas("mycan5", "", canw, canh);
 
 	xtitle = "E_{rel} 4p+2#alpha (MeV, ^{10}C E*=5.18 MeV, bkgd. sub.)";
+	hist4b->Sumw2(); // Make sure errors are carried through correctly upon operation
+	hist4a->Sumw2(); // Make sure errors are carried through correctly upon operation
 	hist4a->Add(hist4b, -1);
 	hist4a->GetXaxis()->SetTitle(xtitle.c_str());
 	hist4a->GetYaxis()->SetTitle("");
 	hist4a->Draw("EX0P");
 
 	mycan5->Print("Canvas_5.eps", "eps");
+
+	/******** FIT WITH EVENT MIXING BACKGROUND ********/
+
+	// Get TTree containing mixed events
+	string ifname2 = "N11_3p2a_processed_run16-54_someneighbors_allCleanup_highEveto_10MeVfbdiff_Nmult.root";
+	TFile* ifile2 = TFile::Open((ifdir + ifname2).c_str());
+	if (!ifile2 || ifile2->IsZombie()) {
+		cerr << "Input file " << ifdir + ifname2 << " does not exist or cannot be opened" << endl;
+		return;
+	}
+	string tname = "11N/tmix_O12";
+	TTree* tmix = (TTree*)ifile2->Get((string("InvMass/") + tname).c_str());
+	if (!tmix) {
+		cerr << "Tree " << tname << " not found in file or could not be opened" << endl;
+		ifile2->Close();
+		return;
+	}
+
+	MassFitFCN* fitfcn = new MassFitFCN(hist4a, tmix, 10., 14.);
+	ROOT::Fit::Fitter fitter;
+
+	// Initial parameters (from visual inspection/estimation)
+	double initParams[6] = { 20., 0., 1.5, 43., 7.6, 1. }; // length must match fitfcn->npar
+	fitter.Config().SetParamsSettings(fitfcn->npar, initParams);
+	fitter.Config().ParSettings(0).SetLimits(1., 100.);
+	//fitter.Config().ParSettings(1).Fix();
+	fitter.Config().ParSettings(1).SetLimits(0., 3.);
+	fitter.Config().ParSettings(2).SetLimits(0.0000001, 10.);
+	fitter.Config().ParSettings(3).SetLimits(20., 80.);
+	fitter.Config().ParSettings(4).SetLimits(7., 8.4);
+	fitter.Config().ParSettings(5).SetLimits(0.05, 2.);
+	fitter.Config().MinimizerOptions().SetMinimizerType("Minuit2");
+	fitter.Config().MinimizerOptions().SetMinimizerAlgorithm("Migrad");
+	fitter.Config().MinimizerOptions().SetPrintLevel(2);
+
+	fitter.SetFCN(fitfcn->npar, *fitfcn, nullptr, hist4a->GetNbinsX(), 1); // 1 is least square fit
+	fitter.FitFCN();
+	fitter.Result().Print(cout);
+
+	// Draw results and save histogram
+	const double* pf = fitter.Result().GetParams();
+	if (!pf) {
+		cerr << "Error: fitter returned null parameter pointer." << endl;
+		return;
+	}
+	if (!fitfcn->hBkg) {
+		cerr << "Error: fitfcn->hBkg is null." << endl;
+		return;
+	}
+	if (!mycan5) {
+		cerr << "Error: mycan5 is null." << endl;
+		return;
+	}
+	fitfcn->BuildMixedBackground(pf);
+	fitfcn->hBkg->Scale(pf[0]);
+	fitfcn->lastPar.assign(pf, pf + fitfcn->npar);
+
+	double xmin = hist4a->GetXaxis()->GetXmin();
+	double xmax = hist4a->GetXaxis()->GetXmax();
+
+	// Total model TF1: samples the cached background histogram plus peak functions
+	TF1* fTotal = new TF1(
+		"fTotal",
+		[fitfcn](double* x, double* par) {
+			int bin = fitfcn->hBkg->FindBin(x[0]);
+			double bkg = (bin >= 1 && bin <= fitfcn->hBkg->GetNbinsX())
+				? fitfcn->hBkg->GetBinContent(bin)
+				: 0.;
+			return bkg + fitfcn->EvalPeaks(x[0], par);
+		},
+		xmin, xmax, fitfcn->npar
+	);
+	fTotal->SetParameters(pf);
+	fTotal->SetLineColor(kRed);
+	fTotal->SetLineStyle(9);
+
+	TF1* fPeak = new TF1(
+		"fPeak",
+		[fitfcn](double* x, double* par) {
+			return fitfcn->EvalPeaks(x[0], par);
+		},
+		xmin, xmax, fitfcn->npar
+	);
+	fPeak->SetParameters(pf);
+	fPeak->SetLineColor(kGreen);
+	fPeak->SetLineStyle(9);
+
+	fitfcn->hBkg->SetLineColor(kBlue + 2);
+	fitfcn->hBkg->SetLineStyle(9);
+
+	// Draw and output
+	fTotal->Draw("SAME");
+	fPeak->Draw("SAME");
+	fitfcn->hBkg->Draw("HIST SAME");
+	mycan5->Modified();
+	mycan5->Update();
+	mycan5->Print("Canvas_5_FIT.eps", "eps");
 }
 
 
