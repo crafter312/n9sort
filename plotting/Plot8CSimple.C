@@ -8,6 +8,8 @@
 #include <TPad.h>
 #include <TStyle.h>
 
+#include "BkgdFitFCN.h"
+
 using namespace std;
 
 void Plot8CSimple() {
@@ -207,12 +209,112 @@ void Plot8CSimple() {
 	if (!mycan3) mycan3 = new TCanvas("mycan3", "", canw, canh);
 
 	xtitle = "E_{rel} 4p+2#alpha (MeV, ^{8}C gate, bkgd. sub.)";
+	hist3->Sumw2(); // Make sure errors are carried through correctly upon operation
+	hist2->Sumw2(); // Make sure errors are carried through correctly upon operation
 	hist2->Add(hist3, -1);
 	hist2->GetXaxis()->SetTitle(xtitle.c_str());
 	hist2->GetYaxis()->SetTitle("");
 	hist2->Draw("EX0P");
 
 	mycan3->Print("Canvas_3.eps", "eps");
+
+	/******** FIT WITH EVENT MIXING BACKGROUND ********/
+
+	// Get TTree containing mixed events
+	string ifname2 = "C8_4pa_processed_run16-54_someneighbors_allCleanup_highEveto_10MeVfbdiff_Nmult.root";
+	TFile* ifile2 = TFile::Open((ifdir + ifname2).c_str());
+	if (!ifile2 || ifile2->IsZombie()) {
+		cerr << "Input file " << ifdir + ifname2 << " does not exist or cannot be opened" << endl;
+		return;
+	}
+	string tname = "8C/tmix_O12";
+	TTree* tmix = (TTree*)ifile2->Get((string("InvMass/") + tname).c_str());
+	if (!tmix) {
+		cerr << "Tree " << tname << " not found in file or could not be opened" << endl;
+		ifile2->Close();
+		return;
+	}
+
+	BkgdFitFCN* fitfcn = new BkgdFitFCN(hist2, tmix, 10., 14., "Erel_8C");
+	ROOT::Fit::Fitter fitter;
+
+	// Initial parameters (from visual inspection/estimation)
+	double initParams[6] = { 20., 0., 1.5, 43., 7.6, 1. }; // length must match fitfcn->npar
+	fitter.Config().SetParamsSettings(fitfcn->npar, initParams);
+	fitter.Config().ParSettings(0).SetLimits(1., 100.);
+	fitter.Config().ParSettings(1).Fix();
+	//fitter.Config().ParSettings(1).SetLimits(0., 3.);
+	fitter.Config().ParSettings(2).Fix();
+	//fitter.Config().ParSettings(2).SetLimits(0.0000001, 10.);
+	fitter.Config().ParSettings(3).SetLimits(20., 80.);
+	fitter.Config().ParSettings(4).SetLimits(7., 8.4);
+	fitter.Config().ParSettings(5).SetLimits(0.05, 2.);
+	fitter.Config().MinimizerOptions().SetMinimizerType("Minuit2");
+	fitter.Config().MinimizerOptions().SetMinimizerAlgorithm("Migrad");
+	fitter.Config().MinimizerOptions().SetPrintLevel(2);
+
+	fitter.SetFCN(fitfcn->npar, *fitfcn, nullptr, hist2->GetNbinsX(), 1); // 1 is least square fit
+	fitter.FitFCN();
+	fitter.Result().Print(cout);
+
+	// Draw results and save histogram
+	const double* pf = fitter.Result().GetParams();
+	if (!pf) {
+		cerr << "Error: fitter returned null parameter pointer." << endl;
+		return;
+	}
+	if (!fitfcn->hBkg) {
+		cerr << "Error: fitfcn->hBkg is null." << endl;
+		return;
+	}
+	if (!mycan3) {
+		cerr << "Error: mycan3 is null." << endl;
+		return;
+	}
+	fitfcn->BuildMixedBackground(pf);
+	fitfcn->hBkg->Scale(pf[0]);
+	fitfcn->lastPar.assign(pf, pf + fitfcn->npar);
+
+	double xmin = hist2->GetXaxis()->GetXmin();
+	double xmax = hist2->GetXaxis()->GetXmax();
+
+	// Total model TF1: samples the cached background histogram plus peak functions
+	TF1* fTotal = new TF1(
+		"fTotal",
+		[fitfcn](double* x, double* par) {
+			int bin = fitfcn->hBkg->FindBin(x[0]);
+			double bkg = (bin >= 1 && bin <= fitfcn->hBkg->GetNbinsX())
+				? fitfcn->hBkg->GetBinContent(bin)
+				: 0.;
+			return bkg + fitfcn->EvalPeaks(x[0], par);
+		},
+		xmin, xmax, fitfcn->npar
+	);
+	fTotal->SetParameters(pf);
+	fTotal->SetLineColor(kRed);
+	fTotal->SetLineStyle(9);
+
+	TF1* fPeak = new TF1(
+		"fPeak",
+		[fitfcn](double* x, double* par) {
+			return fitfcn->EvalPeaks(x[0], par);
+		},
+		xmin, xmax, fitfcn->npar
+	);
+	fPeak->SetParameters(pf);
+	fPeak->SetLineColor(kGreen);
+	fPeak->SetLineStyle(9);
+
+	fitfcn->hBkg->SetLineColor(kBlue + 2);
+	fitfcn->hBkg->SetLineStyle(9);
+
+	// Draw and output
+	fTotal->Draw("SAME");
+	fPeak->Draw("SAME");
+	fitfcn->hBkg->Draw("HIST SAME");
+	mycan3->Modified();
+	mycan3->Update();
+	mycan3->Print("Canvas_3_FIT.eps", "eps");
 }
 
 

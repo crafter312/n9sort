@@ -210,7 +210,7 @@ void Det::analyze() {
 	//corr_5He();
 	//corr_6He();
 	corr_5Li();
-	//corr_6Li();
+	corr_6Li();
 	//corr_7Li();
 	corr_6Be();
 	corr_7Be();
@@ -579,7 +579,7 @@ void Det::corr_6Li() {
 			);
 		}
 		Li6_da->Fill(Erel_6Li, Ex, Vcm, thetaCM, runnum, 8);
-
+/*
 		// ToF calculations, added by Henry Webb (h.s.webb@wustl.edu)
 		// This is used for quantifying neutron time resolution when
 		// using Gobbi as the reference for neutron ToF calculations
@@ -619,7 +619,7 @@ void Det::corr_6Li() {
       Histo.deutE_gate_cosThetaH->Fill(Correl.frag[0]->Ekin,Correl.cos_thetaH);
       Histo.alphaE_gate_cosThetaH->Fill(Correl.frag[1]->Ekin,Correl.cos_thetaH);
     }
-
+*/
 		/******** BAD 7LI->a+t ********/
 		// Reconstructing a+d as a+t, maybe to see if a triton was missidentified
 		// as a deuteron or something?

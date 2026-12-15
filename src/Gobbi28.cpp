@@ -406,6 +406,13 @@ void Gobbi28::analyze() {
 			else if (ZA == sz_pair(1, 2)) { // deuterons
 				Histo.deuteronhitmap->Fill(xpos, ypos);
 				Histo.dTime_deuteron->Fill(tdiff);
+
+				// Shift deuteron energies here because we don't have a deuteron
+				// calibration. Instead, these parameters should be chosen to
+				// minimize some selection of reference resonances.
+				// `energylow` is just a copy of the CsI energy, so shift both
+				sol.energy = (1. * sol.energy) - .69;
+				sol.energylow = (1. * sol.energylow) - .69;
 			}
 			else if (ZA == sz_pair(1, 3)) { // tritons
 				Histo.tritonhitmap->Fill(xpos, ypos);

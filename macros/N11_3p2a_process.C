@@ -7,6 +7,7 @@
 #include <TCutG.h>
 #include <TFile.h>
 #include <TH2I.h>
+#include <TProfile.h>
 #include <TTree.h>
 #include <TTreeReader.h>
 #include <TTreeReaderArray.h>
@@ -62,9 +63,9 @@ void N11_3p2a_process() {
 	double num8Be9BGated10C{0.};
 	bool has8Be{false};
 
-	// Coulomb correction constants (recommended by Bob as initial values)
+	// Coulomb correction constants (recommended by Bob)
 	const double c1 = 0.;
-	const double c2 = 2.;
+	const double c2 = 1.5;
 	
 	//// ROOT output
 	TFile* ofile = new TFile("/data4/N9/mnt/analysis/e25001/rootout/N11_3p2a_processed_run16-54_someneighbors_allCleanup_highEveto_10MeVfbdiff_Nmult.root", "RECREATE");
@@ -83,7 +84,8 @@ void N11_3p2a_process() {
 	TH1I* N11_Erel_8Begate = new TH1I("N11_Erel_8Begate", "N11_Erel_8Begate", 200, 0, 30);
 	TH1I* N11_Erel_8Be9B10Cgates = new TH1I("N11_Erel_8Be9B10Cgates", "N11_Erel_8Be9B10Cgates", 200, 0, 30);
 	TH1I* O12_Erel_mixedEvents = new TH1I("O12_Erel_mixedEvents", "O12_Erel_mixedEvents", 200, 4, 15);
-	TH1I* O12_Erel_mixedEventsCoulomb = new TH1I("O12_Erel_mixedEventsCoulomb", "O12_Erel_mixedEventsCoulomb", 200, 4, 15);
+	TH1D* O12_Erel_mixedEventsCoulomb = new TH1D("O12_Erel_mixedEventsCoulomb", "O12_Erel_mixedEventsCoulomb", 200, 4, 15);
+	TProfile* p11N_corrFunc = new TProfile("p11N_corrFunc", "1 + R(E)", 200, 0, 12);
 
 	// Wood class for tree output
 	correl.zeroMask();
@@ -299,7 +301,7 @@ void N11_3p2a_process() {
 
 		// Secondary TTreeReader loop to make mixed events
 		correl.proton.mask[3] = 1;
-		reader2.SetEntry(reader.GetCurrentEntry() - 200);
+		reader2.SetEntry(max(reader.GetCurrentEntry() - 400, 0LL));
 		while (reader2.Next()) {
 
 			// Skip if outside event mixing window
@@ -355,11 +357,16 @@ void N11_3p2a_process() {
 				O12_Erel_mixedEvents->Fill(Erel_12O_bkgd);
 
 				// Calculate example Coulomb corrected value using functional form of
-				// correlation function from 10.1103/PhysRevC.108.044318, setting c1 to 0
-				// and c2 to 1.5 as initial values recommended by Bob
-				double c1c2exp = exp(c1 / c2);
-				double Erel_12O_bkgdCoulombCorr = Erel_12O_bkgd * (1. / c1c2exp) * (((1. + c1c2exp) / (1. + (exp(- (Erel_12O_bkgd - Erel_11N) / c2) * c1c2exp))) - 1.);
-				O12_Erel_mixedEventsCoulomb->Fill(Erel_12O_bkgdCoulombCorr);
+				// correlation function from 10.1103/PhysRevC.108.044318, rearranged
+				// slightly with some algebra
+				double E_R = Erel_12O_bkgd - Erel_11N;
+				if (E_R <= 0.0) continue;
+
+				double num = 1.0 - exp(-E_R / c2);
+				double exponent = (c1 - E_R) / c2;
+				double weight = (exponent > 700.0) ? 0.0 : num / (1.0 + exp(exponent));
+				O12_Erel_mixedEventsCoulomb->Fill(Erel_12O_bkgd, weight);
+				p11N_corrFunc->Fill(E_R, weight);
 
 				// At end of loop, remove extra proton fragment in preparation for next loop
 				correl.decrementParticle(1, 1);
