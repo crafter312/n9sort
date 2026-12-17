@@ -34,7 +34,7 @@ void O13_3pd2a_process() {
 
 	// Read in file
 	//TFile *file = TFile::Open("/data4/N9/mnt/analysis/e25001/rootout/sort_run16-54_noneighbors_hasCsITDCQDC_SiFBGates_CsIPSD_CsIrecal_-100tgatepsd.root");
-	TFile *file = TFile::Open("/home/Li6Webb/Desktop/9N/n9sort/RootFiles/sort_run16-54_someneighbors_allCleanup_highEveto_10MeVfbdiff_Nmult.root");
+	TFile *file = TFile::Open("/home/Li6Webb/Desktop/9N/n9sort/RootFiles/sort_all_someneighbors_allCleanup_highEveto_10MeVfbdiff_Nmult_half1.root");
 	if (!file || file->IsZombie()) return;
 
 	// Get TTree from file
@@ -316,11 +316,11 @@ void O13_3pd2a_process() {
 		// Secondary TTreeReader loop to make mixed events
 		correl.decrementParticle(1, 2); // important to decrement here since the original event already had a deuteron and we are just replacing it
 		correl.H2.mask[0] = 1;
-		reader2.SetEntry(max(reader.GetCurrentEntry() - 400, 0LL));
+		reader2.SetEntry(max(reader.GetCurrentEntry() - 200, 0LL));
 		while (reader2.Next()) {
 
 			// Skip if outside event mixing window
-			if ((reader2.GetCurrentEntry() - reader.GetCurrentEntry()) > 400) break;
+			if ((reader2.GetCurrentEntry() - reader.GetCurrentEntry()) > 200) break;
 			else if ((reader2.GetCurrentEntry() - reader.GetCurrentEntry()) == 0) continue;
 
 			frags2 = *fragsRV2;
@@ -391,7 +391,8 @@ void O13_3pd2a_process() {
 	p11N_corrFunc->Divide(Erel_d11N_correlated, Erel_d11N_mixedEvents);
 
 	// Scale histogram so that it goes asymptotically to 1
-	TF1* line = new TF1("line", "pol0", 10., 16.);
+	double xmax_asymptote = 15.;
+	TF1* line = new TF1("line", "pol0", 12., xmax_asymptote);
 	p11N_corrFunc->Fit(line, "RN");
 	double y_fit = line->GetParameter(0);
 	if (y_fit == 0.) {
@@ -414,25 +415,28 @@ void O13_3pd2a_process() {
 	p11N_corrFunc->GetListOfFunctions()->Add(unity);
 
 	// Fit correlation function to histogram
-	auto corrFuncModel = [](double* x, double* p) {
-		double eRel = x[0];
-		double c1   = p[0];
-		double c2   = p[1];
+	const char* corrFormula = "(1.0 - exp(-x / [1])) / (1.0 + exp(([0] - x) / [1]))";
 
-		// Guard against division by zero or non-positive c2 during fitting
-		if (c2 <= 1e-9) return 0.0;
-
-		double num      = 1.0 - exp(-eRel / c2);
-		double exponent = (c1 - eRel) / c2;
-		if (exponent > 700.0) return 0.0;
-
-		return num / (1.0 + exp(exponent));
-	};
-	TF1* f_corr = new TF1("f_corr", corrFuncModel, xmin, xmax, 2);
+	TF1* f_corr = new TF1("f_corr", corrFormula, xmin, xmax_asymptote);
 	f_corr->SetParNames("c1", "c2");
-	f_corr->SetParameters(0., 1.5);
+	f_corr->SetParameters(0.0, 1.5);
 	f_corr->SetParLimits(1, 1e-3, 50.0); // keep c2 positive
+
+	// Use "+" so fitting does not clear other functions already on p11N_corrFunc
 	p11N_corrFunc->Fit(f_corr, "R+");
+
+	// Remove the fit-range function so it isn't left clipped to xmax_asymptote
+	if (auto* oldFunc = p11N_corrFunc->GetFunction("f_corr")) {
+		  p11N_corrFunc->GetListOfFunctions()->Remove(oldFunc);
+	}
+
+	// Create a full-range TF1 using the formula string and copy fitted parameters
+	TF1* f_corr_full = new TF1("f_corr_full", corrFormula, xmin, xmax);
+	f_corr_full->SetParNames("c1", "c2");
+	f_corr_full->SetParameters(f_corr->GetParameters());
+	f_corr_full->SetNpx(500); // smoother curve across the full x range
+
+	p11N_corrFunc->GetListOfFunctions()->Add(f_corr_full);
 
 	cout << "=======================================================" << endl;
 	for (size_t i = 0; i < 4; i++) {
