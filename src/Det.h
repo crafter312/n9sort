@@ -74,6 +74,7 @@ public:
 	void corr_9N();
 	void corr_11N();
 	void corr_12O();
+	void corr_13O();
 
 	// Each decay channel should have its own wood object instance in
 	// the form of a unique pointer so that initialization can be done
@@ -102,6 +103,7 @@ public:
 	std::unique_ptr<wood> N9_5pa;
 	std::unique_ptr<wood> N11_3p2a;
 	std::unique_ptr<wood> O12_4p2a;
+	std::unique_ptr<wood> O13_3pd2a;
 
 	histo& Histo;
 	//OldGobbi gobbi;

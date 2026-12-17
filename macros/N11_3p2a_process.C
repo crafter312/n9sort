@@ -144,8 +144,8 @@ void N11_3p2a_process() {
 		for (size_t i = 0; i < frags.size(); i++) {
 			wood::GobbiOut& frag = frags[i];
 		
-			// Particle types are ordered, so first four are protons and last two are alphas
-			if (i < 4) {
+			// Particle types are ordered, so first three are protons and last two are alphas
+			if (i < 3) {
 				multsP[frag.itele]++;
 				pIDs[frag.itele].push_back(frag.iCsI);
 			}
@@ -301,7 +301,7 @@ void N11_3p2a_process() {
 
 		// Secondary TTreeReader loop to make mixed events
 		correl.proton.mask[3] = 1;
-		reader2.SetEntry(max(reader.GetCurrentEntry() - 400, 0LL));
+		reader2.SetEntry(max(reader.GetCurrentEntry() - 200, 0LL));
 		while (reader2.Next()) {
 
 			// Skip if outside event mixing window

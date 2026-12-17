@@ -82,7 +82,7 @@ Det::Det(Input& in, histo& hist, SortConfig& config, size_t run, atomic<size_t>&
 	Li5_dHe3 = make_unique<wood>(Correl, "t_Li5_dHe3", Histo.dir5Li, false);
 	Correl.zeroMask();
 	Correl.H2.mask[0] = 1;
-	Correl.He3.mask[0] = 1;
+	Correl.alpha.mask[0] = 1;
 	Li6_da = make_unique<wood>(Correl, "t_Li6_da", Histo.dir6Li, false);
 	Correl.zeroMask();
 	Correl.H2.mask[0] = 0;
@@ -178,6 +178,14 @@ Det::Det(Input& in, histo& hist, SortConfig& config, size_t run, atomic<size_t>&
 	Correl.alpha.mask[0]  = 1;
 	Correl.alpha.mask[1]  = 1;
 	O12_4p2a = make_unique<wood>(Correl, "t_O12_4p2a", Histo.dir12O, false);
+	Correl.zeroMask();
+	Correl.proton.mask[0] = 1;
+	Correl.proton.mask[1] = 1;
+	Correl.proton.mask[2] = 1;
+	Correl.H2.mask[0]     = 1;
+	Correl.alpha.mask[0]  = 1;
+	Correl.alpha.mask[1]  = 1;
+	O13_3pd2a = make_unique<wood>(Correl, "t_O13_3pd2a", Histo.dir13O, false);
 	
 #ifdef ENABLE_DEBUG
 	cout << "Det::Det 4" << endl;
@@ -222,6 +230,7 @@ void Det::analyze() {
 	corr_9N();
 	corr_11N();
 	corr_12O();
+	corr_13O();
 
 	if (goodMult == 2) {
 		size_t pos = 0;
@@ -1272,6 +1281,44 @@ void Det::corr_12O() {
 		Histo.Ex_12O_4p2a->Fill(Ex);
 		Histo.ThetaCM_12O_4p2a->Fill(thetaCM);
 		Histo.VCM_12O_4p2a->Fill(Vcm);
+	}
+}
+
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
+
+void Det::corr_13O() {
+	// p+p+p+d+a+a
+	if (Correl.proton.mult == 3 && Correl.H2.mult == 1 && Correl.alpha.mult == 2) {
+		float const Q13O = mass_13O - (3*mass_p) - mass_d - (2*mass_alpha);
+		Correl.zeroMask();
+		Correl.proton.mask[0] = 1;
+		Correl.proton.mask[1] = 1;
+		Correl.proton.mask[2] = 1;
+		Correl.H2.mask[0]     = 1;
+		Correl.alpha.mask[0]  = 1;
+		Correl.alpha.mask[1]  = 1;
+		Correl.makeArray(1);
+		
+		float Erel_13O = Correl.findErel();
+		float Ex = Erel_13O - Q13O;
+		float Vcm = Correl.velocityCM;
+		float thetaCM = Correl.thetaCM*rad_to_deg;
+		float cos_thetaH = Correl.cos_thetaH;
+		
+		Correl.makeOutput(1, *O13_3pd2a);
+		for (size_t i = 0; i < 4; i++) {
+			O13_3pd2a->FillGobbiExtra(i,
+				gobbi.GetTelSiFMult(i),
+				gobbi.GetTelSiBMult(i),
+				gobbi.GetTelCsIMult(i)
+			);
+		}
+		O13_3pd2a->Fill(Erel_13O, Ex, Vcm, thetaCM, runnum, 8);
+		
+		Histo.Erel_13O_3pd2a->Fill(Erel_13O);
+		Histo.Ex_13O_3pd2a->Fill(Ex);
+		Histo.ThetaCM_13O_3pd2a->Fill(thetaCM);
+		Histo.VCM_13O_3pd2a->Fill(Vcm);
 	}
 }
 

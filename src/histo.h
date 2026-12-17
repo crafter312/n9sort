@@ -97,6 +97,7 @@ public:
 	TDirectory* dir9N;
 	TDirectory* dir11N;
 	TDirectory* dir12O;
+	TDirectory* dir13O;
 
 	// Summary plots
 	TH2I* sumFrontE_R;
@@ -492,6 +493,12 @@ public:
 	TH1I* Ex_12O_4p2a;
 	TH1I* ThetaCM_12O_4p2a;
 	TH1I* VCM_12O_4p2a;
+
+	// O13
+	TH1I* Erel_13O_3pd2a;
+	TH1I* Ex_13O_3pd2a;
+	TH1I* ThetaCM_13O_3pd2a;
+	TH1I* VCM_13O_3pd2a;
 };
 
 #endif

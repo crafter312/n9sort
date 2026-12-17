@@ -441,7 +441,7 @@ void Plot10CSimple() {
 	ROOT::Fit::Fitter fitter;
 
 	// Initial parameters (from visual inspection/estimation)
-	double initParams[6] = { 20., 0., 1.5, 43., 7.6, 1. }; // length must match fitfcn->npar
+	double initParams[6] = { 20., 7.8259, 2.0724, 43., 7.6, 1. }; // length must match fitfcn->npar
 	fitter.Config().SetParamsSettings(fitfcn->npar, initParams);
 	fitter.Config().ParSettings(0).SetLimits(1., 100.);
 	fitter.Config().ParSettings(1).Fix();

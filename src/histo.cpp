@@ -79,6 +79,7 @@ histo::histo(shared_ptr<ROOT::TBufferMergerFile> f, SortConfig& config) : hinpbo
   dir9N  = dirInvMass->mkdir("9N","9N");
 	dir11N = dirInvMass->mkdir("11N","11N");
   dir12O = dirInvMass->mkdir("12O","12O");
+	dir13O = dirInvMass->mkdir("13O","13O");
 
   dirSummary->cd();
 
@@ -669,6 +670,13 @@ histo::histo(shared_ptr<ROOT::TBufferMergerFile> f, SortConfig& config) : hinpbo
 	Ex_12O_4p2a = new TH1I("Ex_12O_4p2a","",800,-2,15);
 	ThetaCM_12O_4p2a = new TH1I("ThetaCM_12O_4p2a","",200,0,10);
 	VCM_12O_4p2a = new TH1I("VCM_12O_4p2a","",100,0,14);
+
+	// O13
+	dir13O->cd();
+	Erel_13O_3pd2a = new TH1I("Erel_13O_3pd2a","",800,0,17);
+	Ex_13O_3pd2a = new TH1I("Ex_13O_3pd2a","",800,-2,15);
+	ThetaCM_13O_3pd2a = new TH1I("ThetaCM_13O_3pd2a","",200,0,10);
+	VCM_13O_3pd2a = new TH1I("VCM_13O_3pd2a","",100,0,14);
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
